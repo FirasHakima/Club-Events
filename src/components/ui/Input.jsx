@@ -1,4 +1,3 @@
-import React from 'react'
 
 function Input({label, type, name, placeholder, value, onChange, error, disabled = false, icon , ...rest}) {
   

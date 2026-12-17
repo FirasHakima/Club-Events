@@ -1,37 +1,32 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from 'react'
 
+// Custom hook #1: runs an async "fetcher" (a service call) and exposes data / loading / error / refetch.
+// The fetcher must be stable (module-level service function or useCallback) and receives an AbortSignal.
+function useFetch(fetcher) {
+  const [data, setData] = useState(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState(null)
+  const [version, setVersion] = useState(0)
 
-function useFetch(url) {
+  useEffect(() => {
+    const controller = new AbortController()
+    fetcher(controller.signal)
+      .then((result) => {
+        setData(result)
+        setError(null)
+      })
+      .catch((err) => {
+        if (err.name !== 'AbortError') setError('Could not load data. Is the API running on port 3001?')
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setIsLoading(false)
+      })
+    return () => controller.abort() // cleanup: cancel the request when the component unmounts or inputs change
+  }, [fetcher, version])
 
-const [data, setData] =useState(null);
-const [isLoading, setIsLoading]= useState(true);
-const [error, setError] = useState(null);
+  const refetch = useCallback(() => setVersion((v) => v + 1), [])
 
-useEffect(() => {
- const loadData = async () => {
- setIsLoading(true);
- setError(null)
-   try {
-   const response = await fetch(url) 
-   if (!response.ok) {
-     throw new Error('Could not load events')
-   }
-    const data = await response.json();
-    setData(data)
-    console.log(data)
-   } catch {
- setError('Could not load events')
-   } finally {
-     setIsLoading(false)
-   }
-
- }
-loadData()
-}, [url])
-
-return { data, isLoading, error}
-
-
+  return { data, isLoading, error, refetch }
 }
 
 export default useFetch

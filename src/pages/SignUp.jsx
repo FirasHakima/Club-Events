@@ -5,6 +5,10 @@ import { useNavigate } from 'react-router-dom'
 import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
 import Input from '../components/ui/Input'
+import { useState } from 'react'
+import { createUser, findUserByEmail } from '../services/userService'
+import { useAuth } from '../context/AuthContext'
+import { useToast } from '../context/ToastContext'
 
 const signUpSchema = z.object({
   lastname: z.string().min(1, 'Last name is required'),
@@ -22,11 +26,23 @@ function SignUp() {
   } = useForm({ resolver: zodResolver(signUpSchema) })
 
   const navigate = useNavigate()
+  const { login } = useAuth()
+  const { showToast } = useToast()
+  const [submitError, setSubmitError] = useState(null)
 
-  const onSubmit = async (data) => {
-    await new Promise((resolve) => setTimeout(resolve, 1000))
-    console.log(data)
-    navigate('/events')
+  // The password is validated but never stored: the fake API is not a safe place for it.
+  const onSubmit = async ({ password: _password, ...profile }) => {
+    void _password
+    setSubmitError(null)
+    try {
+      const existing = await findUserByEmail(profile.email)
+      const user = existing ?? (await createUser(profile))
+      login(user)
+      showToast(`Welcome, ${user.firstname}`)
+      navigate('/events')
+    } catch {
+      setSubmitError('Could not create your account. Is the API running?')
+    }
   }
 
   return (
@@ -64,6 +80,7 @@ error={errors.password?.message}
 {...register('password')}
 />
 
+{submitError && <p className='text-sm text-danger'>{submitError}</p>}
 <Button
 type="submit"
 variant="primary"

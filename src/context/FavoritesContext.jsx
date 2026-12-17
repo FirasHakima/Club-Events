@@ -1,26 +1,24 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useCallback, useContext, useMemo } from 'react'
+import useLocalStorage from '../hooks/useLocalStorage'
 
-const FavoritesContext = createContext()
+const FavoritesContext = createContext(null)
 
 export function FavoritesProvider({ children }) {
+  const [favorites, setFavorites] = useLocalStorage('club-events:favorites', [])
 
-  const [favorites, setFavorites] = useState([])
+  const toggleFavorite = useCallback((eventId) => {
+    setFavorites((current) =>
+      current.includes(eventId) ? current.filter((id) => id !== eventId) : [...current, eventId],
+    )
+  }, [setFavorites])
 
-  const toggleFavorite = (eventId) => {
-    if (favorites.includes(eventId)) {
-      setFavorites(favorites.filter((id) => id !== eventId))
-    } else {
-      setFavorites([...favorites, eventId])
-    }
-  }
-
-  return (
-    <FavoritesContext.Provider value={{ favorites, toggleFavorite }}>
-      {children}
-    </FavoritesContext.Provider>
-  )
+  const value = useMemo(() => ({ favorites, toggleFavorite }), [favorites, toggleFavorite])
+  return <FavoritesContext.Provider value={value}>{children}</FavoritesContext.Provider>
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useFavorites() {
-  return useContext(FavoritesContext)
+  const context = useContext(FavoritesContext)
+  if (!context) throw new Error('useFavorites must be used inside FavoritesProvider')
+  return context
 }

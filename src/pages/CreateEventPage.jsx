@@ -8,7 +8,8 @@ import Card from '../components/ui/Card'
 import Input from '../components/ui/Input'
 import Select from '../components/ui/Select'
 import { categories, clubs } from '../data/events'
-import { API_URL } from '../api'
+import { createEvent } from '../services/eventService'
+import { useToast } from '../context/ToastContext'
 
 const eventSchema = z.object({
   title: z.string().min(3, 'Title must be at least 3 characters'),
@@ -46,6 +47,7 @@ function CreateEventPage() {
   } = useForm({ resolver: zodResolver(eventSchema) })
 
   const navigate = useNavigate()
+  const { showToast } = useToast()
   const [submitError, setSubmitError] = useState(null)
 
   const eventCategories = categories.filter((category) => category !== 'All')
@@ -53,14 +55,8 @@ function CreateEventPage() {
   const onSubmit = async (data) => {
     setSubmitError(null)
     try {
-      const response = await fetch(`${API_URL}/events`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, spotsLeft: data.capacity }),
-      })
-      if (!response.ok) {
-        throw new Error('Could not publish the event')
-      }
+      await createEvent(data)
+      showToast('Event published')
       navigate('/events')
     } catch {
       setSubmitError('Could not publish the event')
@@ -68,7 +64,7 @@ function CreateEventPage() {
   }
 
   return (
-    <div className='mx-auto max-w-5xl p-8'>
+    <div className='mx-auto max-w-5xl p-4 sm:p-8'>
 
       <nav className='mb-4 text-sm'>
         <Link to='/events' className='text-primary hover:underline'>Events</Link>
@@ -85,7 +81,7 @@ function CreateEventPage() {
 
           <Input label='Title' error={errors.title?.message} {...register('title')} />
 
-          <div className='grid grid-cols-2 gap-4'>
+          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
             <Select label='Club' placeholder='Choose a club' options={clubs} error={errors.club?.message} {...register('club')} />
             <Select label='Category' placeholder='Choose a category' options={eventCategories} error={errors.category?.message} {...register('category')} />
             <Input label='Date' type='date' error={errors.date?.message} {...register('date')} />
