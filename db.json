@@ -1,0 +1,70 @@
+{
+  "events": [
+    {
+      "id": "1",
+      "title": "Introduction to React",
+      "club": "Tech Club",
+      "category": "Workshop",
+      "date": "2026-10-21",
+      "time": "18:00",
+      "endTime": "20:00",
+      "location": "Room B12",
+      "capacity": 30,
+      "spotsLeft": 12,
+      "description": "A hands-on workshop to build your first React app: components, props and state. Bring your laptop with Node.js installed. No prior React experience needed."
+    },
+    {
+      "id": "2",
+      "title": "Careers in AI",
+      "club": "AI Club",
+      "category": "Talk",
+      "date": "2026-10-24",
+      "time": "14:00",
+      "endTime": "16:00",
+      "location": "Amphitheater A",
+      "capacity": 120,
+      "spotsLeft": 40,
+      "description": "Engineers working in AI share their path, their daily work and advice for students."
+    },
+    {
+      "id": "3",
+      "title": "Hike in Zaghouan",
+      "club": "Hiking Club",
+      "category": "Outing",
+      "date": "2026-11-02",
+      "time": "08:00",
+      "endTime": "17:00",
+      "location": "Main gate",
+      "capacity": 25,
+      "spotsLeft": 5,
+      "description": "A day hike on the Zaghouan mountain. Wear good shoes and bring water and lunch."
+    },
+    {
+      "id": "4",
+      "title": "Robotics Cup qualifiers",
+      "club": "Robotics Club",
+      "category": "Competition",
+      "date": "2026-11-07",
+      "time": "09:00",
+      "endTime": "18:00",
+      "location": "Gym",
+      "capacity": 40,
+      "spotsLeft": 0,
+      "description": "Teams compete to qualify for the national Robotics Cup. Come and support them."
+    },
+    {
+      "id": "5",
+      "title": "Intro to Figma",
+      "club": "Design Club",
+      "category": "Workshop",
+      "date": "2026-11-12",
+      "time": "17:30",
+      "endTime": "19:30",
+      "location": "Lab 3",
+      "capacity": 20,
+      "spotsLeft": 18,
+      "description": "Learn the basics of Figma: frames, components and prototypes, by designing a simple app screen."
+    }
+  ],
+  "registrations": []
+}
